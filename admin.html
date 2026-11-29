@@ -61,7 +61,7 @@
     </section>
     <section id="dashboard" hidden>
       <div class="panel topline"><div><div class="muted">Visitas totales</div><div class="metric" id="total-visits">0</div></div><button class="secondary" id="logout-button" type="button">Cerrar sesión</button></div>
-      <section class="panel"><h2>Visitas por página</h2><p class="muted">Reporte gráfico de las visitas registradas en todo el sitio. Se actualiza automáticamente cada 30 segundos.</p><div id="visits-chart" class="visit-chart" role="list" aria-label="Gráfica de visitas del sitio por página"></div><div class="table-wrap"><table><thead><tr><th>Página</th><th>Visitas</th></tr></thead><tbody id="visits-body"></tbody></table></div><div class="visit-reset-tools"><p class="muted">Reinicia los contadores de visitas de todas las páginas. No modifica solicitudes ni ventas.</p><button class="danger-button" id="reset-visits-button" type="button">Borrar todas las visitas</button></div><p class="status" id="visits-status" role="status" aria-live="polite"></p></section>
+      <section class="panel"><h2>Visitas por página</h2><p class="muted">Reporte gráfico de las visitas registradas en todo el sitio. Se actualiza automáticamente cada 30 segundos.</p><div id="visits-chart" class="visit-chart" role="list" aria-label="Gráfica de visitas del sitio por página" style="min-height: 100px;"></div><div class="table-wrap"><table><thead><tr><th>Página</th><th>Visitas</th></tr></thead><tbody id="visits-body"></tbody></table></div><div class="visit-reset-tools"><p class="muted">Reinicia los contadores de visitas de todas las páginas. No modifica solicitudes ni ventas.</p><button class="danger-button" id="reset-visits-button" type="button">Borrar todas las visitas</button></div><p class="status" id="visits-status" role="status" aria-live="polite"></p></section>
       <section class="panel"><h2>Registrar venta cerrada</h2><p class="muted">Registra unidades vendidas para consultar cuál desarrollo lleva más ventas.</p>
         <form id="sale-form"><label>Desarrollo<select name="development" required></select></label>
           <label>Unidades vendidas<input name="units" type="number" min="1" max="100000" value="1" required></label>
@@ -202,3 +202,4 @@
   <script src="image-viewer.js?v=20261128" defer></script>
 </body>
 </html>
+
