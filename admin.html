@@ -61,7 +61,11 @@
     </section>
     <section id="dashboard" hidden>
       <div class="panel topline"><div><div class="muted">Visitas totales</div><div class="metric" id="total-visits">0</div></div><button class="secondary" id="logout-button" type="button">Cerrar sesión</button></div>
-      <section class="panel"><h2>Visitas por página</h2><p class="muted">Reporte gráfico de las visitas registradas en todo el sitio. Se actualiza automáticamente cada 30 segundos.</p><div id="visits-chart" class="visit-chart" role="list" aria-label="Gráfica de visitas del sitio por página" style="min-height: 100px;"></div><div class="table-wrap"><table><thead><tr><th>Página</th><th>Visitas</th></tr></thead><tbody id="visits-body"></tbody></table></div><div class="visit-reset-tools"><p class="muted">Reinicia los contadores de visitas de todas las páginas. No modifica solicitudes ni ventas.</p><button class="danger-button" id="reset-visits-button" type="button">Borrar todas las visitas</button></div><p class="status" id="visits-status" role="status" aria-live="polite"></p></section>
+      <section class="panel"><h2>Visitas por página</h2><p class="muted">Reporte gráfico de las visitas registradas en todo el sitio.</p><div id="visits-chart" class="visit-chart" role="list" aria-label="Gráfica de visitas" style="min-height: 100px;"></div><div class="table-wrap"><table><thead><tr><th>Página</th><th>Visitas</th></tr></thead><tbody id="visits-body"></tbody></table></div></section>
+
+      <section class="panel"><h2>Solicitudes de informes por desarrollo</h2><p class="muted">Reporte gráfico de cuántas veces han solicitado información de cada desarrollo.</p><div id="requests-chart" class="visit-chart" role="list" aria-label="Gráfica de solicitudes por desarrollo" style="min-height: 100px;"></div><div class="table-wrap"><table><thead><tr><th>Desarrollo</th><th>Solicitudes</th></tr></thead><tbody id="requests-body"></tbody></table></div></section>
+
+      <div class="visit-reset-tools"><p class="muted">Reinicia los contadores de visitas y solicitudes. No modifica ventas.</p><button class="danger-button" id="reset-visits-button" type="button">Borrar todas las visitas y solicitudes</button></div><p class="status" id="visits-status" role="status" aria-live="polite"></p>
       <section class="panel"><h2>Registrar venta cerrada</h2><p class="muted">Registra unidades vendidas para consultar cuál desarrollo lleva más ventas.</p>
         <form id="sale-form"><label>Desarrollo<select name="development" required></select></label>
           <label>Unidades vendidas<input name="units" type="number" min="1" max="100000" value="1" required></label>
@@ -118,6 +122,19 @@
           row.append(label,track,total); chart.append(row);
         });
       }
+      function drawRequestsChart(rows) {
+        const chart=document.querySelector('#requests-chart'); chart.replaceChildren();
+        const maximum=Math.max(0,...rows.map(item=>Number(item.count)||0));
+        rows.forEach(item=>{
+          const value=Number(item.count)||0, row=document.createElement('div'), label=document.createElement('span'), track=document.createElement('span'), bar=document.createElement('span'), total=document.createElement('span');
+          row.className='visit-chart-row'; row.setAttribute('role','listitem');
+          label.className='visit-chart-label'; label.textContent=item.name;
+          track.className='visit-chart-track'; track.setAttribute('aria-hidden','true');
+          bar.className='visit-chart-bar'; bar.style.background='linear-gradient(90deg, #c3a36a, #8d6d34)'; bar.style.width=maximum ? `${(value/maximum)*100}%` : '0%'; track.append(bar);
+          total.className='visit-chart-value'; total.style.color='#8d6d34'; total.textContent=count(value);
+          row.append(label,track,total); chart.append(row);
+        });
+      }
       async function refresh() {
         const data=await request(endpoint);
         mustChangePassword=Boolean(data.must_change_password);
@@ -130,6 +147,8 @@
         document.querySelector('#total-visits').textContent=count(data.total_visits);
         drawVisitsChart(data.page_visits || []);
         drawRows(document.querySelector('#visits-body'),data.page_visits,'count','name');
+        drawRequestsChart(data.requests || []);
+        drawRows(document.querySelector('#requests-body'),data.requests,'count','name');
         drawRows(document.querySelector('#sales-body'),data.sales,'units','name');
         document.querySelector('#top-seller').textContent=data.sales.length ? `${data.sales[0].name}: ${count(data.sales[0].units)} unidades` : 'Aún no hay ventas registradas.';
       }

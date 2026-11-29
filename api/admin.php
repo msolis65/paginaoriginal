@@ -115,14 +115,27 @@ try {
         if ($authenticated) {
             $out['must_change_password'] = !empty($_SESSION['admin_must_change_password']);
             $visits = array_fill_keys(array_keys(ADMIN_PAGES), 0);
-            foreach ($pdo->query("SELECT page, count FROM counter_stats WHERE page LIKE 'visit:%'") as $row) {
-                $slug = substr((string)$row['page'], 6);
-                $visits[$slug] = (int)$row['count'];
+            $requests = [];
+            foreach ($pdo->query("SELECT page, count FROM counter_stats WHERE page LIKE 'visit:%' OR page LIKE 'request:%'") as $row) {
+                $page = (string)$row['page'];
+                $count = (int)$row['count'];
+                if (strpos($page, 'visit:') === 0) {
+                    $slug = substr($page, 6);
+                    $visits[$slug] = $count;
+                } elseif (strpos($page, 'request:') === 0) {
+                    $slug = substr($page, 8);
+                    $requests[$slug] = $count;
+                }
             }
             arsort($visits);
             $out['page_visits'] = array_map(static function (string $slug, int $n): array {
                 return ['slug'=>$slug, 'name'=>ADMIN_PAGES[$slug] ?? ucwords(str_replace('-', ' ', $slug)), 'count'=>$n];
             }, array_keys($visits), array_values($visits));
+
+            arsort($requests);
+            $out['requests'] = array_map(static function (string $slug, int $n): array {
+                return ['slug'=>$slug, 'name'=>ADMIN_DEVELOPMENTS[$slug] ?? ucwords(str_replace('-', ' ', $slug)), 'count'=>$n];
+            }, array_keys($requests), array_values($requests));
             $sales = [];
             foreach ($pdo->query('SELECT development, SUM(units) AS units FROM admin_sales GROUP BY development ORDER BY units DESC, development ASC') as $row) {
                 $slug = (string)$row['development'];
@@ -205,3 +218,4 @@ try {
     error_log('Admin dashboard error: '.$error->getMessage());
     adminRespond(500, ['error'=>'No se pudo completar la operación. Revisa la configuración de la base de datos.']);
 }
+
